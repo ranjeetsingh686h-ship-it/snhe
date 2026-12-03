@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ayan Admin | Sneha Birthday Website</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff0f6;color:#602448;font-family:Poppins,sans-serif;min-height:100dvh}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{cursor:pointer;-webkit-appearance:none;appearance:none}
+.hidden{display:none!important}
+.wrap{max-width:1100px;margin:auto;padding:16px;width:100%}
+.login{max-width:420px;margin:8vh auto;background:white;padding:26px 20px;border-radius:24px;box-shadow:0 15px 45px #c34b8525;text-align:center}
+.login h1{font:42px 'Great Vibes';color:#d63384;margin:0 0 10px;line-height:1.2}
+.login p{font-size:13px;color:#9b6681}
+input,textarea,select{width:100%;padding:14px;border:1px solid #efc6da;border-radius:11px;margin:7px 0;outline-color:#e83e8c;background:white;color:#602448;font-size:16px}
+textarea{min-height:75px;resize:vertical}
+.btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(100deg,#ff4f91,#a855f7);color:white;font-weight:600;font-size:15px;width:100%;max-width:100%}
+.btn.secondary{background:#f8d8e8;color:#9e2868}
+.btn.danger{background:#bd315e}
+.btn.small{padding:8px 12px;font-size:12px;width:auto}
+header{background:linear-gradient(100deg,#d63384,#a855f7);color:white;padding:20px;border-radius:18px;margin-bottom:18px}
+header h1{font:36px 'Great Vibes';margin:0;line-height:1.2}
+header p{margin:4px 0 0;font-size:11px;line-height:1.5}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.tab{border:0;padding:11px 16px;border-radius:20px;background:#f8d8e8;color:#9e2868;font-size:13px;flex:1 1 auto;min-width:100px}
+.tab.active{background:#d63384;color:white}
+.panel{background:white;padding:18px;border-radius:18px;box-shadow:0 10px 30px #c34b8515;margin:14px 0}
+.panel h2{color:#bd397e;margin-top:0;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.item{border:1px solid #f2d6e4;padding:10px;border-radius:14px;overflow-wrap:anywhere;position:relative}
+.item img{width:100%;height:140px;object-fit:cover;border-radius:10px;cursor:pointer;transition:opacity .2s}
+.item p{font-size:11px;margin:6px 0}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.file-preview{width:100%;height:140px;background:#fbe0ed;display:grid;place-items:center;border-radius:10px;font-size:40px;overflow:hidden}
+.file-preview img,.file-preview video{width:100%;height:100%;object-fit:cover}
+.heart-overlay{position:absolute;top:10px;left:10px;width:calc(100% - 20px);height:140px;border-radius:10px;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s;font-size:60px;background:rgba(255,200,220,0.55);backdrop-filter:blur(2px);z-index:5}
+.heart-overlay.show{opacity:1}
+.pinky-badge{position:absolute;bottom:70px;right:14px;background:#ff4f91;color:white;font-weight:600;font-size:10px;padding:4px 10px;border-radius:30px;box-shadow:0 3px 10px #d6338460;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;z-index:6;white-space:nowrap}
+.pinky-badge.show{opacity:1;transform:translateY(0)}
+.chatlist{display:grid;grid-template-columns:1fr;gap:10px;min-height:auto}
+.convos{border:1px solid #f2d6e4;border-radius:12px;overflow:auto;max-height:200px}
+.convo{display:block;width:100%;text-align:left;padding:12px;border:0;border-bottom:1px solid #f7e3ed;background:white;color:#602448;font-size:13px}
+.convo.active{background:#ffe3ef}
+.messages{border:1px solid #f2d6e4;border-radius:12px;padding:12px;display:flex;flex-direction:column;min-height:420px}
+.feed{flex:1;overflow:auto;max-height:360px}
+.bubble{padding:10px 13px;border-radius:14px;margin:8px 0;max-width:88%;font-size:13px;overflow-wrap:anywhere;line-height:1.5}
+.bubble.guest{background:#fbd6e8}
+.bubble.admin{background:#eee0ff;margin-left:auto}
+.bubble small{display:block;text-align:right;color:#98788d;font-size:9px;margin-top:4px}
+.sendrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.sendrow input{margin:0;flex:1;min-width:0;padding:12px}
+.sendrow .btn{width:auto;padding:12px 18px;flex-shrink:0}
+.status{font-size:12px;color:#9b6681;white-space:pre-wrap;line-height:1.6}
+.upload-box{border:2px dashed #efc6da;border-radius:14px;padding:20px;text-align:center;background:#fff8fb;margin:8px 0;cursor:pointer;transition:.2s}
+.upload-box:hover{border-color:#e83e8c;background:#fff0f6}
+.upload-box input[type=file]{display:none}
+.upload-box .icon{font-size:36px;margin-bottom:6px}
+.upload-box .label{font-size:13px;color:#9e2868;font-weight:600}
+.upload-box .hint{font-size:11px;color:#b87a9e;margin-top:4px}
+@media(min-width:700px){
+ .chatlist{grid-template-columns:240px 1fr;min-height:500px}
+ .convos{max-height:520px}
+ .messages{min-height:520px}
+ .feed{max-height:460px}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+ .item img{height:170px}
+ .heart-overlay{height:170px}
+ .file-preview{height:170px}
+ .tab{flex:0 0 auto}
+ .wrap{padding:25px 16px}
+ .login h1{font-size:48px}
+ header h1{font-size:42px}
+}
+
+/* =====================================================
+   COMPLETE RESPONSIVE LAYOUT PATCH — ADMIN
+   Existing markup, styling, IDs, and application logic retained.
+===================================================== */
+html {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+img, video, canvas, iframe { max-width: 100%; }
+button, input, textarea, select { max-width: 100%; }
+.wrap {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(10px, 2.5vw, 25px) clamp(10px, 2vw, 20px);
+}
+.login {
+  width: min(420px, 100%);
+  box-sizing: border-box;
+  margin: clamp(18px, 8vh, 70px) auto;
+  padding: clamp(20px, 5vw, 30px) clamp(15px, 4vw, 24px);
+}
+.login h1 {
+  font-size: clamp(38px, 9vw, 48px);
+  overflow-wrap: anywhere;
+}
+.login input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  margin: 10px 0;
+}
+.login .btn {
+  min-height: 48px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.login .status { overflow-wrap: anywhere; }
+header {
+  min-width: 0;
+  padding: clamp(15px, 3vw, 22px);
+}
+header h1 {
+  font-size: clamp(31px, 7vw, 42px);
+  overflow-wrap: anywhere;
+}
+header p { overflow-wrap: anywhere; }
+.tabs { width: 100%; min-width: 0; }
+.tab {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.panel {
+  min-width: 0;
+  padding: clamp(13px, 2.5vw, 20px);
+}
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  min-width: 0;
+}
+.item { min-width: 0; }
+.item img, .file-preview { max-width: 100%; }
+.actions { min-width: 0; }
+.actions > * { min-width: 0; }
+.chatlist { min-width: 0; }
+.convos, .messages, .feed { min-width: 0; }
+.convo { overflow-wrap: anywhere; }
+.sendrow { min-width: 0; }
+.sendrow input { min-width: 0; }
+.sendrow .btn { flex: 0 0 auto; }
+.upload-box { min-width: 0; overflow-wrap: anywhere; }
+.upload-box .label, .upload-box .hint { overflow-wrap: anywhere; }
+.status { overflow-wrap: anywhere; }
+input, textarea, select {
+  min-width: 0;
+  max-width: 100%;
+}
+button { touch-action: manipulation; }
+.login-processing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.login-spinner {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border: 2px solid rgba(255,255,255,.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: adminLoginSpin .7s linear infinite;
+}
+@keyframes adminLoginSpin { to { transform: rotate(360deg); } }
+button:disabled {
+  cursor: wait !important;
+  opacity: .72;
+}
+@media (max-width: 699px) {
+  .wrap { padding: 12px; }
+  .login { margin: max(18px, 5vh) auto; }
+  header { border-radius: 15px; margin-bottom: 13px; }
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .tab { width: 100%; min-width: 0; padding: 11px 8px; font-size: 12px; }
+  .tab:last-child { grid-column: 1 / -1; }
+  .panel { margin: 11px 0; border-radius: 15px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .item { padding: 8px; }
+  .item img, .file-preview { height: clamp(105px, 34vw, 155px); }
+  .heart-overlay { height: clamp(105px, 34vw, 155px); }
+  .actions { gap: 6px; }
+  .actions .btn.small { flex: 1 1 auto; }
+  .chatlist { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .convos { max-height: 160px; }
+  .messages { min-height: 58vh; min-height: 58dvh; padding: 10px; }
+  .feed { max-height: none; min-height: 230px; }
+  .sendrow { align-items: stretch; }
+  .sendrow input { flex: 1 1 0; width: 0; }
+  .sendrow .btn { padding: 11px 14px; }
+  .upload-box { padding: 17px 12px; }
+  #mediaForm .actions { display: grid; grid-template-columns: 1fr 1fr; }
+  #settingsPanel .actions { display: grid; grid-template-columns: 1fr; }
+  #settingsPanel .actions .btn { width: 100%; }
+}
+@media (max-width: 380px) {
+  .wrap { padding: 9px; }
+  .login { padding: 20px 14px; border-radius: 19px; }
+  .login h1 { font-size: 38px; }
+  .tabs { grid-template-columns: 1fr 1fr; }
+  .tab { font-size: 11px; padding: 10px 5px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .item img, .file-preview, .heart-overlay { height: 190px; }
+  .sendrow { gap: 6px; }
+  .sendrow .btn { padding: 10px 11px; }
+}
+@media (min-width: 700px) {
+  .wrap { max-width: 1140px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .login { margin: 12px auto; }
+  .messages { min-height: 360px; }
+}
+
+
+/* Android/WebView-friendly incoming chat notification */
+#incomingToast{position:fixed;z-index:99999;top:14px;left:14px;right:14px;max-width:460px;margin:auto;
+ background:#fff;border:1px solid #f2c4da;border-radius:16px;padding:13px 15px;
+ box-shadow:0 12px 35px #6d234733;display:none;cursor:pointer;color:#602448}
+#incomingToast.show{display:block;animation:toastIn .28s ease-out}
+#incomingToast strong{display:block;color:#bd397e;font-size:13px;margin-bottom:3px}
+#incomingToast span{display:block;font-size:12px;overflow-wrap:anywhere}
+@keyframes toastIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+
+</style>
+</head>
+<body>
+<div id="incomingToast" role="button" tabindex="0" aria-live="polite"><strong>💬 New message from Sneha</strong><span id="incomingToastText">Tap to open chat</span></div>
+<div class="wrap">
+ <div id="login" class="login">
+  <h1>Ayan's Control Room</h1><p>Sign in to manage Sneha's birthday website 💗</p>
+  <input id="password" type="password" placeholder="Enter admin password" autocomplete="current-password" inputmode="text">
+  <button class="btn" id="loginBtn" type="button"><span id="loginBtnText">Sign In</span></button>
+  <p class="status" id="loginStatus"></p>
+ </div>
+
+ <main id="dashboard" class="hidden">
+  <header><h1>Welcome, Ayan ❤️</h1><p>Upload photos, videos, music and manage everything for Sneha's website.</p></header>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <b style="font-size:14px">Admin dashboard</b><button class="btn secondary small" id="logoutBtn">Sign out</button>
+  </div>
+  <nav class="tabs">
+   <button class="tab active" data-tab="mediaPanel">Photos & Videos</button>
+   <button class="tab" data-tab="chatPanel">Chat with Sneha</button>
+   <button class="tab" data-tab="settingsPanel">Website Settings</button>
+  </nav>
+
+  <!-- ==================== MEDIA PANEL ==================== -->
+  <section class="panel" id="mediaPanel">
+   <h2>Upload Photos & Videos</h2>
+   <p class="status">Upload photos (JPG/PNG) or videos (MP4). Files go directly to Supabase Storage. The first active photo becomes the hero photo and chat background.</p>
+   <form id="mediaForm">
+    <input type="hidden" id="mediaId">
+    <select id="kind">
+     <option value="photo">Photo</option>
+     <option value="video">Video (MP4)</option>
+    </select>
+    <div class="upload-box" id="uploadBox">
+     <div class="icon">📤</div>
+     <div class="label" id="uploadLabel">Tap to choose a photo</div>
+     <div class="hint" id="uploadHint">JPG, PNG, or WEBP • Max 25MB</div>
+     <input type="file" id="fileInput" accept="image/*">
+    </div>
+    <div id="uploadPreview" class="file-preview hidden"></div>
+    <input id="caption" maxlength="120" placeholder="Caption, e.g. My favourite memory ❤️">
+    <input id="sortOrder" type="number" value="0" placeholder="Display order">
+    <label style="font-size:12px;display:flex;align-items:center;gap:8px;margin:8px 0"><input id="active" type="checkbox" checked style="width:auto;margin:0"> Show on birthday website</label>
+    <div class="actions" style="margin-top:10px"><button class="btn" type="submit" id="saveBtn" style="flex:1">Upload & Save</button><button class="btn secondary" type="button" id="cancelEdit" style="flex:1">Clear</button></div>
+   </form>
+   <p class="status" id="mediaStatus"></p>
+   <h2 style="margin-top:25px">Current Photos & Videos</h2>
+   <div class="grid" id="mediaList"></div>
+  </section>
+
+  <!-- ==================== CHAT PANEL ==================== -->
+  <section class="panel hidden" id="chatPanel">
+   <h2>Live Chat with Sneha 💬</h2>
+   <p class="status">All conversations appear here. Select one to read and reply. Messages appear instantly on Sneha's website.</p>
+   <div class="chatlist">
+    <div class="convos" id="conversations"></div>
+    <div class="messages">
+     <b id="selectedTitle" style="font-size:14px">Select a conversation</b>
+     <div class="feed" id="adminFeed"></div>
+     <form class="sendrow" id="adminChatForm"><input id="adminMessage" placeholder="Reply to Sneha..." maxlength="1500"><button class="btn" type="submit">Send</button></form>
+    </div>
+   </div>
+   <p class="status" id="chatStatus"></p>
+  </section>
+
+  <!-- ==================== SETTINGS PANEL ==================== -->
+  <section class="panel hidden" id="settingsPanel">
+   <h2>Website Settings</h2>
+
+   <h3 style="font-size:15px;color:#bd397e;margin-bottom:4px">Hero Photo</h3>
+   <p class="status">Upload the big circular photo shown on Sneha's site. If empty, the first active photo is used.</p>
+   <div class="upload-box" id="heroUploadBox">
+    <div class="icon">🖼️</div>
+    <div class="label" id="heroUploadLabel">Tap to choose hero photo</div>
+    <div class="hint">JPG, PNG, or WEBP • Max 10MB</div>
+    <input type="file" id="heroFileInput" accept="image/*">
+   </div>
+   <div id="heroPreview" class="file-preview hidden"></div>
+   <p class="status" id="heroStatus"></p>
+
+   <hr style="border:0;border-top:1px solid #f2d6e4;margin:18px 0">
+
+   <h3 style="font-size:15px;color:#bd397e;margin-bottom:4px">Background Music</h3>
+   <p class="status">Upload an MP3 file that plays on Sneha's site.</p>
+   <div class="upload-box" id="musicUploadBox">
+    <div class="icon">🎵</div>
+    <div class="label" id="musicUploadLabel">Tap to choose MP3</div>
+    <div class="hint">MP3 • Max 20MB</div>
+    <input type="file" id="musicFileInput" accept="audio/mpeg,audio/mp3">
+   </div>
+   <p class="status" id="musicStatus"></p>
+
+   <hr style="border:0;border-top:1px solid #f2d6e4;margin:22px 0">
+
+   <h2>Website Password (for Sneha)</h2>
+   <p class="status">Set the password Sneha uses to open her birthday website. You can change it any time and tell her the new one.</p>
+   <form id="passwordForm">
+    <label style="font-size:12px">New website password</label><input id="newSitePassword" type="text" minlength="1" maxlength="100" placeholder="Enter a new password">
+    <button class="btn" type="submit">Change website password</button>
+   </form>
+   <div class="actions" style="margin-top:10px"><button class="btn danger" id="disablePassword" style="flex:1">Remove website password</button><button class="btn secondary" id="enablePassword" style="flex:1">Enable password protection</button></div>
+   <p class="status" id="passwordStatus"></p>
+
+   <hr style="border:0;border-top:1px solid #f2d6e4;margin:22px 0">
+
+   <h2>Admin Login Password</h2>
+   <p class="status">Change the password used to enter this admin dashboard. Only the password field is shown on the login screen.</p>
+   <form id="adminPasswordForm">
+    <label style="font-size:12px">New admin password</label><input id="newAdminPassword" type="text" minlength="4" maxlength="100" autocomplete="new-password" placeholder="Enter a new admin password" required>
+    <label style="font-size:12px">Confirm new admin password</label><input id="confirmAdminPassword" type="text" minlength="4" maxlength="100" autocomplete="new-password" placeholder="Confirm new admin password" required>
+    <button class="btn" type="submit">Change Admin Password</button>
+   </form>
+   <p class="status" id="adminPasswordStatus"></p>
+  </section>
+ </main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://xnpotxibljxhswbzfdsn.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhucG90eGlibGp4aHN3YnpmZHNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTI0MTEsImV4cCI6MjExMTg2ODQxMX0.Aai0Hz1abSAVHITYzBwZfiQCgfjpGwd4Dr5GQO_6on8";
+const BUCKET = "sneha-media";
+const ADMIN_SENDER_ID = "00000000-0000-0000-0000-000000000001";
+/*
+  Persistent convenience session for this WebView.
+  This stores only a "logged in" flag, never the admin password.
+  IMPORTANT: localStorage is not secure authentication. Anyone with device/app
+  access can potentially bypass a client-only login. Use Supabase Auth + RLS
+  before exposing this admin app to untrusted users.
+*/
+const ADMIN_SESSION_KEY = "ayan_admin_logged_in_v1";
+let toastTimer = null;
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let activeConversation = null, chatSubscription = null, adminChatSubscription = null, known = new Set();
+let currentFile = null, editingStoragePath = null;
+
+const $ = id => document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showStatus(id,msg){$(id).textContent=msg;}
+
+function publicUrl(path){
+  if(!path) return "";
+  const { data } = db.storage.from(BUCKET).getPublicUrl(path);
+  return data?.publicUrl || "";
+}
+
+/* ---------- LOGIN ---------- */
+let adminLoginInProgress = false;
+
+async function enterDashboard() {
+  $("login").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  await loadMedia();
+  await loadSettings();
+  await loadConversations();
+  subscribeConversations();
+}
+
+function showIncomingMessage(message) {
+  const body = String(message?.body || "You have a new message").trim();
+  $("incomingToastText").textContent = body.slice(0, 180);
+  const toast = $("incomingToast");
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 7000);
+
+  // Browser/WebView notification is best-effort while this page is running.
+  // Closed-app delivery requires the converter's native FCM integration.
+  if (document.visibilityState === "visible" &&
+      "Notification" in window &&
+      Notification.permission === "granted") {
+    try {
+      const n = new Notification("New message from Sneha 💗", {
+        body: body.slice(0, 160),
+        tag: "sneha-chat-message",
+        renotify: true
+      });
+      n.onclick = () => {
+        window.focus();
+        $("chatPanel").classList.remove("hidden");
+        $("mediaPanel").classList.add("hidden");
+        $("settingsPanel").classList.add("hidden");
+        document.querySelectorAll(".tab").forEach(t =>
+          t.classList.toggle("active", t.dataset.tab === "chatPanel"));
+        toast.classList.remove("show");
+      };
+    } catch (e) { console.warn("Web notification unavailable:", e); }
+  }
+}
+
+$("incomingToast").onclick = () => {
+  $("chatPanel").classList.remove("hidden");
+  $("mediaPanel").classList.add("hidden");
+  $("settingsPanel").classList.add("hidden");
+  document.querySelectorAll(".tab").forEach(t =>
+    t.classList.toggle("active", t.dataset.tab === "chatPanel"));
+  $("incomingToast").classList.remove("show");
+};
+$("incomingToast").onkeydown = e => {
+  if (e.key === "Enter" || e.key === " ") $("incomingToast").click();
+};
+
+// Restore the convenience session after app restart. Explicit Sign out clears it.
+window.addEventListener("DOMContentLoaded", async () => {
+  if (localStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+    showStatus("loginStatus", "Restoring your admin session...");
+    try { await enterDashboard(); }
+    catch (e) {
+      console.error("Session restore failed:", e);
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      showStatus("loginStatus", "Session could not be restored. Please sign in again.");
+    }
+  }
+});
+
+$("loginBtn").onclick = async () => {
+  if (adminLoginInProgress) return;
+
+  const pwd = $("password").value.trim();
+  if (!pwd) {
+    showStatus("loginStatus", "Please enter the admin password.");
+    $("password").focus();
+    return;
+  }
+
+  adminLoginInProgress = true;
+  // Request notification permission only after the admin explicitly taps Sign In.
+  if ("Notification" in window && Notification.permission === "default") {
+    try { await Notification.requestPermission(); } catch (e) {
+      console.warn("Notification permission request unavailable:", e);
+    }
+  }
+  const loginBtn = $("loginBtn");
+  const loginBtnText = $("loginBtnText");
+  const passwordField = $("password");
+
+  loginBtn.disabled = true;
+  passwordField.disabled = true;
+  loginBtn.setAttribute("aria-busy", "true");
+  loginBtnText.className = "login-processing";
+  loginBtnText.innerHTML = '<span class="login-spinner" aria-hidden="true"></span> Processing login...';
+  showStatus("loginStatus", "Please wait while we securely verify your admin password...");
+
+  try {
+    const {data, error} = await db.from("site_settings")
+      .select("admin_password")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) {
+      showStatus("loginStatus", "Could not verify: " + error.message);
+      return;
+    }
+
+    if (!data || data.admin_password !== pwd) {
+      showStatus("loginStatus", "Incorrect password. Please try again.");
+      passwordField.value = "";
+      return;
+    }
+
+    localStorage.setItem(ADMIN_SESSION_KEY, "1");
+    showStatus("loginStatus", "Login successful. Loading admin dashboard...");
+    await enterDashboard();
+  } catch (err) {
+    console.error("Admin login failed:", err);
+    showStatus("loginStatus", "Connection problem. Please check your internet and try again.");
+  } finally {
+    adminLoginInProgress = false;
+    loginBtn.disabled = false;
+    passwordField.disabled = false;
+    loginBtn.removeAttribute("aria-busy");
+    loginBtnText.className = "";
+    loginBtnText.textContent = "Sign In";
+  }
+};
+$("password").addEventListener("keydown", e => { if(e.key === "Enter") $("loginBtn").click(); });
+$("logoutBtn").onclick = async () => {
+  localStorage.removeItem(ADMIN_SESSION_KEY);
+  if(chatSubscription) db.removeChannel(chatSubscription);
+  if(adminChatSubscription) db.removeChannel(adminChatSubscription);
+  location.reload();
+};
+
+/* ---------- TABS ---------- */
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
+  ["mediaPanel","chatPanel","settingsPanel"].forEach(id => $(id).classList.toggle("hidden", id !== b.dataset.tab));
+  if(b.dataset.tab === "chatPanel") loadConversations();
+});
+
+/* ---------- FILE UPLOAD ---------- */
+function updateUploadMode() {
+  const kind = $("kind").value;
+  const input = $("fileInput");
+  const label = $("uploadLabel");
+  const hint = $("uploadHint");
+  if(kind === "photo"){
+    input.accept = "image/*";
+    label.textContent = "Tap to choose a photo";
+    hint.textContent = "JPG, PNG, or WEBP • Max 25MB";
+  } else {
+    input.accept = "video/mp4,video/*";
+    label.textContent = "Tap to choose a video";
+    hint.textContent = "MP4 • Max 25MB";
+  }
+  currentFile = null;
+  $("uploadPreview").classList.add("hidden");
+  $("uploadPreview").innerHTML = "";
+  input.value = "";
+}
+$("kind").onchange = updateUploadMode;
+
+$("uploadBox").onclick = () => $("fileInput").click();
+$("fileInput").onchange = () => {
+  const f = $("fileInput").files[0];
+  if(!f) return;
+  if(f.size > 25 * 1024 * 1024){ alert("File too large. Max 25MB."); return; }
+  $("uploadLabel").textContent = f.name;
+  currentFile = f;
+  if(f.type.startsWith("image/")) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const p = $("uploadPreview");
+      p.classList.remove("hidden");
+      p.innerHTML = `<img src="${ev.target.result}" alt="preview">`;
+    };
+    reader.readAsDataURL(f);
+  } else if(f.type.startsWith("video/")) {
+    const p = $("uploadPreview");
+    p.classList.remove("hidden");
+    p.innerHTML = `<video src="${URL.createObjectURL(f)}" muted></video>`;
+  }
+};
+
+async function uploadFile(file, folder) {
+  const ext = file.name.split(".").pop() || "bin";
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const { error } = await db.storage.from(BUCKET).upload(path, file, { cacheControl: "3600", upsert: false });
+  if(error) throw error;
+  return path;
+}
+
+async function deleteStorageFile(path) {
+  if(!path) return;
+  await db.storage.from(BUCKET).remove([path]);
+}
+
+/* ---------- MEDIA ---------- */
+function clearMediaForm(){
+  $("mediaForm").reset();
+  $("mediaId").value = "";
+  $("sortOrder").value = 0;
+  $("active").checked = true;
+  $("uploadPreview").classList.add("hidden");
+  $("uploadPreview").innerHTML = "";
+  $("uploadLabel").textContent = "Tap to choose a photo";
+  currentFile = null;
+  editingStoragePath = null;
+  updateUploadMode();
+}
+$("cancelEdit").onclick = clearMediaForm;
+
+$("mediaForm").onsubmit = async e => {
+  e.preventDefault();
+  const kind = $("kind").value;
+  const id = $("mediaId").value;
+  const saveBtn = $("saveBtn");
+
+  if(!id && !currentFile){ showStatus("mediaStatus","Please choose a file to upload."); return; }
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Uploading...";
+
+  try {
+    let storagePath = editingStoragePath;
+    if(currentFile){
+      if(editingStoragePath) await deleteStorageFile(editingStoragePath);
+      storagePath = await uploadFile(currentFile, kind === "photo" ? "photos" : "videos");
+    }
+
+    const record = {
+      kind,
+      storage_path: storagePath,
+      caption: $("caption").value.trim(),
+      sort_order: Number($("sortOrder").value) || 0,
+      active: $("active").checked
+    };
+
+    const result = id
+      ? await db.from("media").update(record).eq("id", id)
+      : await db.from("media").insert(record);
+
+    if(result.error) throw result.error;
+
+    showStatus("mediaStatus","Saved successfully ❤️");
+    clearMediaForm();
+    await loadMedia();
+  } catch(err){
+    showStatus("mediaStatus","Error: " + (err.message || err));
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Upload & Save";
+  }
+};
+
+async function loadMedia(){
+  const {data, error} = await db.from("media").select("*").order("sort_order");
+  if(error){ showStatus("mediaStatus", error.message); return; }
+
+  $("mediaList").innerHTML = (data||[]).map(m => {
+    const url = publicUrl(m.storage_path);
+    const isPhoto = m.kind === "photo";
+    return `
+    <article class="item" data-media-id="${m.id}">
+     ${isPhoto
+       ? `<img src="${esc(url)}" alt="" class="clickable-photo" data-id="${m.id}">
+          <div class="heart-overlay" id="heart-${m.id}">💖</div>
+          <div class="pinky-badge" id="badge-${m.id}">💕 Best loved</div>`
+       : `<div class="file-preview"><video src="${esc(url)}" muted></video></div>`}
+     <b style="font-size:12px">${esc(m.kind.toUpperCase())}</b>
+     <p>${esc(m.caption || "No caption")}</p>
+     <p>${m.active ? "Visible" : "Hidden"} • Order ${m.sort_order}</p>
+     <div class="actions">
+      <button class="btn small secondary" data-edit="${m.id}">Edit</button>
+      <button class="btn small danger" data-delete="${m.id}">Delete</button>
+     </div>
+    </article>`;
+  }).join("") || "<p>No media uploaded yet.</p>";
+
+  document.querySelectorAll(".clickable-photo").forEach(img => {
+    img.addEventListener("click", function(e) {
+      e.stopPropagation();
+      const id = this.dataset.id;
+      const heart = document.getElementById("heart-" + id);
+      const badge = document.getElementById("badge-" + id);
+      if(!heart || !badge) return;
+      heart.textContent = "💖";
+      heart.classList.add("show");
+      badge.textContent = "💕 Best loved";
+      badge.classList.add("show");
+      setTimeout(() => { heart.classList.remove("show"); badge.classList.remove("show"); }, 1500);
+    });
+  });
+
+  $("mediaList").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+    const m = data.find(x => x.id === b.dataset.edit);
+    $("mediaId").value = m.id;
+    $("kind").value = m.kind;
+    $("caption").value = m.caption || "";
+    $("sortOrder").value = m.sort_order;
+    $("active").checked = m.active;
+    editingStoragePath = m.storage_path;
+    currentFile = null;
+    updateUploadMode();
+    $("uploadLabel").textContent = "Leave empty to keep current file";
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  $("mediaList").querySelectorAll("[data-delete]").forEach(b => b.onclick = async () => {
+    if(!confirm("Delete this item from the website?")) return;
+    const m = data.find(x => x.id === b.dataset.delete);
+    if(m && m.storage_path) await deleteStorageFile(m.storage_path);
+    const {error} = await db.from("media").delete().eq("id", b.dataset.delete);
+    if(error) showStatus("mediaStatus", error.message);
+    else await loadMedia();
+  });
+}
+
+/* ---------- SETTINGS ---------- */
+async function loadSettings(){
+  const {data, error} = await db.from("site_settings").select("*").eq("id", 1).maybeSingle();
+  if(error){ showStatus("heroStatus", error.message); return; }
+  if(data){
+    if(data.hero_photo_path){
+      const url = publicUrl(data.hero_photo_path);
+      $("heroPreview").classList.remove("hidden");
+      $("heroPreview").innerHTML = `<img src="${esc(url)}" alt="Hero">`;
+      $("heroUploadLabel").textContent = "Tap to replace hero photo";
+    }
+    if(data.music_path){
+      $("musicUploadLabel").textContent = "Tap to replace MP3";
+    }
+  }
+}
+
+$("heroUploadBox").onclick = () => $("heroFileInput").click();
+$("heroFileInput").onchange = async () => {
+  const f = $("heroFileInput").files[0];
+  if(!f) return;
+  if(f.size > 10 * 1024 * 1024){ alert("Max 10MB"); return; }
+  showStatus("heroStatus","Uploading hero photo...");
+  try {
+    const { data: cur } = await db.from("site_settings").select("hero_photo_path").eq("id",1).maybeSingle();
+    if(cur?.hero_photo_path) await deleteStorageFile(cur.hero_photo_path);
+    const path = await uploadFile(f, "hero");
+    await db.from("site_settings").update({ hero_photo_path: path, updated_at: new Date().toISOString() }).eq("id", 1);
+    $("heroPreview").classList.remove("hidden");
+    $("heroPreview").innerHTML = `<img src="${esc(publicUrl(path))}" alt="Hero">`;
+    $("heroUploadLabel").textContent = "Tap to replace hero photo";
+    showStatus("heroStatus","Hero photo updated ❤️");
+  } catch(err){ showStatus("heroStatus","Error: " + err.message); }
+};
+
+$("musicUploadBox").onclick = () => $("musicFileInput").click();
+$("musicFileInput").onchange = async () => {
+  const f = $("musicFileInput").files[0];
+  if(!f) return;
+  if(f.size > 20 * 1024 * 1024){ alert("Max 20MB"); return; }
+  showStatus("musicStatus","Uploading music...");
+  try {
+    const { data: cur } = await db.from("site_settings").select("music_path").eq("id",1).maybeSingle();
+    if(cur?.music_path) await deleteStorageFile(cur.music_path);
+    const path = await uploadFile(f, "music");
+    await db.from("site_settings").update({ music_path: path, updated_at: new Date().toISOString() }).eq("id", 1);
+    $("musicUploadLabel").textContent = "Tap to replace MP3";
+    showStatus("musicStatus","Music updated ❤️");
+  } catch(err){ showStatus("musicStatus","Error: " + err.message); }
+};
+
+$("passwordForm").onsubmit = async e => {
+  e.preventDefault();
+  const p = $("newSitePassword").value.trim();
+  if(p.length < 1){ showStatus("passwordStatus","Password cannot be empty."); return; }
+  const {error} = await db.from("site_settings").update({ site_password: p, password_enabled: true, updated_at: new Date().toISOString() }).eq("id", 1);
+  showStatus("passwordStatus", error ? error.message : "Website password changed. Tell Sneha the new password!");
+  $("newSitePassword").value = "";
+};
+
+$("disablePassword").onclick = async () => {
+  if(!confirm("Remove password protection from Sneha's website?")) return;
+  const {error} = await db.from("site_settings").update({ password_enabled: false, updated_at: new Date().toISOString() }).eq("id", 1);
+  showStatus("passwordStatus", error ? error.message : "Password protection removed.");
+};
+
+$("enablePassword").onclick = async () => {
+  const {error} = await db.from("site_settings").update({ password_enabled: true, updated_at: new Date().toISOString() }).eq("id", 1);
+  showStatus("passwordStatus", error ? error.message : "Password protection enabled.");
+};
+
+$("adminPasswordForm").onsubmit = async e => {
+  e.preventDefault();
+  const p = $("newAdminPassword").value.trim(), c = $("confirmAdminPassword").value.trim();
+  if(p.length < 4){ showStatus("adminPasswordStatus","Use at least 4 characters."); return; }
+  if(p !== c){ showStatus("adminPasswordStatus","Passwords do not match."); return; }
+  const {error} = await db.from("site_settings").update({ admin_password: p, updated_at: new Date().toISOString() }).eq("id", 1);
+  if(error){ showStatus("adminPasswordStatus","Error: " + error.message); return; }
+  $("newAdminPassword").value = "";
+  $("confirmAdminPassword").value = "";
+  showStatus("adminPasswordStatus","Admin password changed. Use it next time.");
+};
+
+/* ---------- CHAT ---------- */
+async function loadConversations(){
+  const {data, error} = await db.from("messages").select("conversation_id,created_at,body,sender_id").order("created_at", {ascending: false}).limit(500);
+  if(error){ showStatus("chatStatus", error.message); return; }
+  const ids = [...new Set((data||[]).map(m => m.conversation_id))];
+  $("conversations").innerHTML = ids.map(id => {
+    const latest = data.find(m => m.conversation_id === id);
+    return `<button class="convo ${id === activeConversation ? "active" : ""}" data-convo="${id}"><b>Sneha's chat</b><br><small>${esc((latest?.body || "").slice(0,45))}</small></button>`;
+  }).join("") || "<p style='padding:12px;font-size:12px'>No messages yet.</p>";
+  $("conversations").querySelectorAll("[data-convo]").forEach(b => b.onclick = () => openConversation(b.dataset.convo));
+  if(!activeConversation && ids.length) openConversation(ids[0]);
+}
+
+async function openConversation(id){
+  activeConversation = id;
+  $("selectedTitle").textContent = "Chat with Sneha ❤️";
+  $("adminFeed").innerHTML = "";
+  known.clear();
+  const {data, error} = await db.from("messages").select("*").eq("conversation_id", id).order("created_at");
+  if(error){ showStatus("chatStatus", error.message); return; }
+  (data||[]).forEach(renderAdminMessage);
+  if(adminChatSubscription) db.removeChannel(adminChatSubscription);
+  adminChatSubscription = db.channel("admin-chat-" + id)
+    .on("postgres_changes", {event:"INSERT", schema:"public", table:"messages", filter:"conversation_id=eq." + id}, payload => renderAdminMessage(payload.new))
+    .subscribe();
+  loadConversations();
+}
+
+function renderAdminMessage(m){
+  if(known.has(m.id)) return;
+  known.add(m.id);
+  const mine = m.sender_id === ADMIN_SENDER_ID;
+  const el = document.createElement("div");
+  el.className = "bubble " + (mine ? "admin" : "guest");
+  el.innerHTML = esc(m.body).replace(/\n/g, "<br>") + "<small>" + (mine ? "Ayan" : "Sneha") + " • " + new Date(m.created_at).toLocaleString("en-IN") + "</small>";
+  $("adminFeed").appendChild(el);
+  $("adminFeed").scrollTop = $("adminFeed").scrollHeight;
+}
+
+$("adminChatForm").onsubmit = async e => {
+  e.preventDefault();
+  const body = $("adminMessage").value.trim();
+  if(!body || !activeConversation) return;
+  $("adminMessage").value = "";
+  const {error} = await db.from("messages").insert({ conversation_id: activeConversation, sender_id: ADMIN_SENDER_ID, body });
+  if(error){ showStatus("chatStatus", error.message); $("adminMessage").value = body; }
+};
+
+function subscribeConversations(){
+  if(chatSubscription) db.removeChannel(chatSubscription);
+  chatSubscription = db.channel("admin-all-chats")
+    .on("postgres_changes", {event:"INSERT", schema:"public", table:"messages"}, payload => {
+      const incoming = payload.new.sender_id !== ADMIN_SENDER_ID;
+      if(activeConversation === payload.new.conversation_id) renderAdminMessage(payload.new);
+      if(incoming) showIncomingMessage(payload.new);
+      loadConversations();
+    })
+    .subscribe();
+}
+
+updateUploadMode();
+</script>
+</body>
+</html>
